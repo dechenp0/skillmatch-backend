@@ -121,6 +121,24 @@ SKILLS = [
     {"name": "R", "aliases": ["R Language"]},
     {"name": "Scala", "aliases": []},
     {"name": "MATLAB", "aliases": []},
+
+    # Extra skill names used by the job dataset.
+    {"name": "Active Directory", "aliases": ["AD"]},
+    {"name": "Cybersecurity", "aliases": ["Cyber Security", "Information Security"]},
+    {"name": "Firewall", "aliases": ["Firewalls"]},
+    {"name": "Manual Testing", "aliases": ["Manual QA", "Manual Test"]},
+    {"name": "Networking", "aliases": ["Computer Networks", "Network Administration"]},
+    {"name": "Salesforce", "aliases": ["SFDC"]},
+    {"name": "SAP", "aliases": ["SAP ERP"]},
+    {"name": "SIEM", "aliases": ["Security Information and Event Management"]},
+    {"name": "Troubleshooting", "aliases": ["Debugging"]},
+    {"name": "Unity", "aliases": ["Unity3D"]},
+    {"name": "Unreal Engine", "aliases": ["Unreal", "UE4", "UE5"]},
+    {"name": "Windows", "aliases": ["Windows Server"]},
+    {"name": "WordPress", "aliases": ["Wordpress"]},
+    {"name": "Scikit-learn", "aliases": ["Sklearn", "scikit learn"]},
+    {"name": "PyTorch", "aliases": ["Torch"]},
+    {"name": "Tableau", "aliases": []},
 ]
 
 

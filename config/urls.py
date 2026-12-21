@@ -9,6 +9,7 @@ from accounts.views import CVUploadView
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
+    path("api/jobs/", include("jobs.urls")),
     path("api/cv/upload/", CVUploadView.as_view()),
     path("api/profile/", ProfileView.as_view()),
     path("api/profile/confirm/", ProfileConfirmView.as_view()),
