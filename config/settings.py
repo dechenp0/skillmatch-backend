@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'corsheaders',
     # Our apps
     'accounts',
+    'jobs'
 ]
 
 MIDDLEWARE = [
