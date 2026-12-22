@@ -99,12 +99,20 @@ def extract_skills_from_text(text):
 
 def save_user_skills_from_text(user, text):
     """
-    Extract skills from text and save each unique skill once for the user.
+    Extract skills from text and sync them for the user.
+    - Adds skills found in the new CV.
+    - Removes old CV-sourced skills that are not in the new CV.
+    - Keeps manually added skills.
     Returns the list of Skill objects that were found.
     """
     skills = extract_skills_from_text(text)
+    new_skill_ids = {skill.id for skill in skills}
+
+    # Remove CV-sourced skills that no longer appear in the latest uploaded CV.
+    ProfileSkill.objects.filter(user=user, source=ProfileSkill.Source.CV).exclude(skill_id__in=new_skill_ids).delete()
+
     for skill in skills:
-        # get_or_create means we do not save the same skill twice for the same user.
+        # Keep existing row (including manual) if already present; otherwise add as CV-sourced.
         ProfileSkill.objects.get_or_create(
             user=user,
             skill=skill,

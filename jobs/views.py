@@ -50,6 +50,40 @@ def _serialize_job(job, result):
     }
 
 
+def _serialize_run_result(match):
+    required = [s.strip() for s in (match.job.required_skills or "").split(";") if s and s.strip()]
+    missing = [s for s in (match.missing_skills or "").split(";") if s]
+    return {
+        "job_id": match.job.id,
+        "record_id": match.job.record_id,
+        "title": match.job.title,
+        "company": match.job.company,
+        "description": match.job.description,
+        "career_interest": match.job.career_interest,
+        "education_level": match.job.education_level,
+        "min_experience_years": match.job.min_experience_years,
+        "required_skills": required,
+        "missing_skills": missing,
+        "score": match.score,
+        "cosine_score": match.cosine_score,
+        "skill_score": match.skill_score,
+        "education_score": match.education_score,
+        "experience_score": match.experience_score,
+    }
+
+
+def _serialize_run_summary(run):
+    results = list(run.results.all())
+    best = max((r.score for r in results), default=None)
+    return {
+        "id": run.id,
+        "career_interest": run.career_interest,
+        "created_at": run.created_at,
+        "jobs_found": len(results),
+        "best_score": best,
+    }
+
+
 @method_decorator(csrf_protect, name="dispatch")
 class MatchJobsView(APIView):
     permission_classes = [IsAuthenticated]
@@ -98,30 +132,7 @@ class LatestMatchView(APIView):
         if not run:
             return Response({"run": None, "results": []})
 
-        items = []
-        for match in run.results.select_related("job").order_by("-score", "id"):
-            required = [s.strip() for s in (match.job.required_skills or "").split(";") if s and s.strip()]
-            missing = [s for s in (match.missing_skills or "").split(";") if s]
-            items.append(
-                {
-                    "job_id": match.job.id,
-                    "record_id": match.job.record_id,
-                    "title": match.job.title,
-                    "company": match.job.company,
-                    "description": match.job.description,
-                    "career_interest": match.job.career_interest,
-                    "education_level": match.job.education_level,
-                    "min_experience_years": match.job.min_experience_years,
-                    "required_skills": required,
-                    "missing_skills": missing,
-                    "score": match.score,
-                    "cosine_score": match.cosine_score,
-                    "skill_score": match.skill_score,
-                    "education_score": match.education_score,
-                    "experience_score": match.experience_score,
-                }
-            )
-
+        items = [_serialize_run_result(match) for match in run.results.select_related("job").order_by("-score", "id")]
         return Response(
             {
                 "run": {
@@ -132,3 +143,30 @@ class LatestMatchView(APIView):
                 "results": items,
             }
         )
+
+
+class MatchHistoryView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        runs = MatchRun.objects.filter(user=request.user).order_by("-created_at").prefetch_related("results")
+        return Response({"runs": [_serialize_run_summary(run) for run in runs]})
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class MatchRunDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, run_id):
+        run = MatchRun.objects.filter(user=request.user, id=run_id).prefetch_related("results__job").first()
+        if not run:
+            return Response({"detail": "Match run not found."}, status=status.HTTP_404_NOT_FOUND)
+        items = [_serialize_run_result(match) for match in run.results.select_related("job").order_by("-score", "id")]
+        return Response({"run": _serialize_run_summary(run), "results": items})
+
+    def delete(self, request, run_id):
+        run = MatchRun.objects.filter(user=request.user, id=run_id).first()
+        if not run:
+            return Response({"detail": "Match run not found."}, status=status.HTTP_404_NOT_FOUND)
+        run.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

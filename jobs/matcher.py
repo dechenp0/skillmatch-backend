@@ -37,13 +37,11 @@ def match_jobs(skills, education, years, interest, top=10, min_score=25, min_ski
         final = sum(WEIGHTS[k] * v for k, v in used.items()) / sum(WEIGHTS[k] for k in used)
         score = round(final * 100, 1)
 
-        # Hide weak/unrelated matches. A job is shown only when there is real
-        # skill overlap, or very strong profile relevance for that job.
+        # Hide weak/unrelated matches.
         has_skill_match = matched >= min_skill_matches
-        if need:
-            if not has_skill_match and scores["cosine"] < 0.10:
-                continue
-        if score < min_score and not has_skill_match:
+        if need and not has_skill_match and scores["cosine"] < 0.10:
+            continue
+        if score < min_score:
             continue
 
         pct = lambda v: None if v is None else round(v * 100, 1)
