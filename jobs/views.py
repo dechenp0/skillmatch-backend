@@ -9,24 +9,7 @@ from .matcher import match_jobs
 from .matching_service import profile_for_matching
 from .models import MatchResult, MatchRun
 
-CAREER_INTERESTS = {
-    "Data Science",
-    "Data Engineering",
-    "Data Analytics and BI",
-    "AI and Machine Learning",
-    "QA / Testing",
-    "Frontend",
-    "Backend",
-    "DevOps and Cloud",
-    "Full Stack",
-    "Software Development",
-    "Mobile",
-    "Web Development",
-    "Cybersecurity",
-    "ERP and CRM",
-    "Database Administration",
-    "Other IT",
-}
+# Kept for reference; matching also accepts custom free-text interests.
 
 
 def _serialize_job(job, result):
@@ -90,8 +73,10 @@ class MatchJobsView(APIView):
 
     def post(self, request):
         interest = (request.data.get("career_interest") or "").strip()
-        if interest not in CAREER_INTERESTS:
-            return Response({"detail": "Select a valid career interest."}, status=status.HTTP_400_BAD_REQUEST)
+        if not interest:
+            return Response({"detail": "Please choose a field or type the kind of job you want."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(interest) > 80:
+            return Response({"detail": "Please keep the job interest under 80 characters."}, status=status.HTTP_400_BAD_REQUEST)
 
         profile, error = profile_for_matching(request.user)
         if error:
